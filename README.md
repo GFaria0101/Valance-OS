@@ -1,122 +1,123 @@
 # Valance OS
 
-Plataforma de gestão comercial e relacionamento com clientes para quiosques. Reúne agendas, distribuição de contatos, vendas, relatórios e gestão de equipe em uma interface responsiva.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-## Arquitetura
+A sales and customer relationship platform for kiosks. It brings scheduling, contact assignment, sales, reporting, and team management together in a responsive interface.
 
-- **Frontend:** JavaScript, Vite, HTML e CSS, com ícones Lucide e fontes locais.
-- **Autenticação e dados:** Supabase Auth e PostgreSQL, com políticas RLS por organização, quiosque e utilizador.
-- **Backend:** Netlify Functions para convites, administração de acesso e importação de dados.
-- **Atualização compartilhada:** Supabase Realtime invalida as consultas quando os registros autorizados mudam.
-- **Exportação:** CSV e Excel `.xlsx`.
-- **Testes:** Node.js, PostgreSQL/PGlite e interface com Playwright.
+## Architecture
 
-A demonstração e a aplicação autenticada são modos separados. O ambiente de produção não utiliza os cadastros fictícios nem o login da demonstração.
+- **Frontend:** JavaScript, Vite, HTML, and CSS with Lucide icons and local fonts.
+- **Authentication and data:** Supabase Auth and PostgreSQL, with row-level security (RLS) by organization, kiosk, and user.
+- **Backend:** Netlify Functions for invitations, access administration, and data import.
+- **Shared updates:** Supabase Realtime invalidates queries when authorized records change.
+- **Exports:** CSV and Excel `.xlsx`.
+- **Tests:** Node.js, PostgreSQL/PGlite, and Playwright UI tests.
 
-## Funcionalidades do ambiente autenticado
+The demo and authenticated app run in separate modes. Production never uses demo records or demo login.
 
-- Login por e-mail e senha, convites e recuperação de acesso.
-- Administrador com acesso aos quiosques da própria empresa.
-- Gerente restrito ao próprio quiosque e vendedor restrito aos dados autorizados da sua carteira.
-- Clientes, agendas e registros manuais de atendimento.
-- Geração de tarefas e distribuição transacional entre vendedores do mesmo quiosque.
-- Bloqueio de novos contatos para clientes que solicitaram não receber atendimento.
-- Metas mensais da loja e dos vendedores.
-- Vendas brutas antes de descontos, devoluções separadas e comparativo de 364 dias.
-- Relatórios por vendedor, agenda, dia e quiosque, incluindo atribuição ao último contato válido em até 15 dias.
-- Dedo Duro com contatos preferenciais, Gotas e totais realizados.
-- Busca, abertura de conversa no WhatsApp e relógio com saudação conforme o horário local.
-- Importação CSV de clientes e vendas, validada no servidor e confirmada atomicamente no banco.
-- Auditoria de alterações e desativação de acesso preservando o histórico.
+## Authenticated features
 
-A confirmação de atendimento no WhatsApp é manual. Abrir uma conversa não comprova o envio, a entrega ou a leitura de mensagens.
+- Email and password login, invitations, and account recovery.
+- Administrators see kiosks in their own company. Managers are limited to their own kiosk, and salespeople to authorized data in their assigned accounts.
+- Customer records, schedules, and manually recorded interactions.
+- Task generation and transactional assignment among salespeople at the same kiosk.
+- Exclusion from new outreach for customers who requested no further contact.
+- Monthly goals for kiosks and salespeople.
+- Gross sales before discounts, returns tracked separately, and a 364-day comparison.
+- Reports by salesperson, schedule, day, and kiosk, including attribution to the last eligible contact within 15 days.
+- Dedo Duro with preferred contacts, Gotas, and actual totals.
+- Search, WhatsApp conversation links, and a clock with a time-of-day greeting.
+- Server-validated CSV imports for customers and sales, committed atomically in the database.
+- Audit trails and account deactivation that preserves history.
 
-## Estado da implantação
+WhatsApp interactions are confirmed manually. Opening a conversation does not prove a message was sent, delivered, or read.
 
-O repositório contém a implementação do backend, as migrações e a configuração do Netlify. **Isso não cria automaticamente um projeto Supabase ou um site Netlify.** A implantação depende de configurar os serviços, aplicar a migração, criar o administrador e validar o ambiente real.
+## Deployment status
 
-A API oficial do Presence ainda não está integrada. O caminho disponível é importar arquivos CSV no formato documentado. Depois de confirmada a importação, os usuários conectados recebem as atualizações internas. Isso não representa uma consulta automática ao PDV.
+The repository includes backend code, migrations, and Netlify configuration. **It does not automatically create a Supabase project or a Netlify site.** Deploying requires configuring both services, applying the migration, creating an administrator, and validating the real environment.
 
-O endpoint reservado à integração retorna estado bloqueado enquanto o adaptador oficial não existir; não há agendamento ativo, importação automática nem alteração de cadastros por esse endpoint. Backups, SMTP, domínio e testes de restauração devem ser configurados na infraestrutura proprietária.
+The official Presence API is not integrated. The available path is to import CSV files in the documented format. Connected users receive internal updates once the import is confirmed; this is not an automatic point-of-sale (POS) query.
 
-Os campos de canais de venda e o histórico de devoluções por data dependem dos dados disponibilizados pela origem; não são preenchidos com proporções fictícias.
+The reserved integration endpoint reports that it is blocked until an official adapter exists. It does not schedule jobs, import data automatically, or change records. Backups, SMTP, the domain, and restore tests must be configured on the owner's infrastructure.
 
-## Executar a demonstração
+Sales channels and dated return history depend on source data. The app does not fill missing values with fabricated proportions.
 
-Requer Node.js 22.12+ e npm.
+## Run the demo
+
+Requires Node.js 22.12+ and npm.
 
 ```bash
 npm ci
 npm run dev:demo
 ```
 
-A demonstração usa dados fictícios e armazenamento local. Ela não conecta contas ou dados reais. Para gerar seu build:
+The demo uses fictional data and local storage. It never uses real accounts or data. To build it:
 
 ```bash
 npm run build:demo
 ```
 
-## Configurar a aplicação autenticada
+## Set up the authenticated app
 
-1. Crie os projetos na conta proprietária e siga [o guia de implantação](docs/deploy.md).
-2. Aplique [a migração do banco](supabase/migrations/202610250001_initial.sql).
-3. Convide o primeiro administrador no Supabase Auth e execute o [bootstrap revisado](supabase/bootstrap.sql).
-4. Configure as variáveis públicas do frontend e os segredos exclusivos das funções, conforme [.env.example](.env.example).
-5. Configure SMTP e os endereços de convite/recuperação.
-6. Publique pelo Netlify e execute a homologação de permissões, convites, importações e Realtime.
+1. Create the projects in the owning account and follow the [deployment guide](docs/deploy.md).
+2. Apply the [database migration](supabase/migrations/202610250001_initial.sql).
+3. Invite the first administrator in Supabase Auth and run the [reviewed bootstrap](supabase/bootstrap.sql).
+4. Set the public frontend variables and server-only secrets described in [.env.example](.env.example).
+5. Configure SMTP and invitation and recovery URLs.
+6. Deploy with Netlify and verify permissions, invitations, imports, and Realtime against the target environment.
 
 ```bash
 npm run dev
 npm run build
 ```
 
-O build de produção exige `VITE_APP_MODE=production`, `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Sem os valores obrigatórios, ele falha. A chave administrativa nunca deve ser configurada em uma variável `VITE_`.
+Production builds require `VITE_APP_MODE=production`, `VITE_SUPABASE_URL`, and `VITE_SUPABASE_ANON_KEY`; the build fails if required values are missing. Never put the administrative key in a `VITE_` variable.
 
-O Vite atende o frontend local. As funções de administração exigem Netlify Functions, disponíveis via `netlify dev` ou no ambiente de homologação.
+Vite serves the frontend locally. Administrative operations require Netlify Functions, available through `netlify dev` or the test environment.
 
-## Importar dados
+## Import data
 
-Leia [o formato dos arquivos CSV](docs/importacao.md). O administrador ou gerente pode baixar os modelos pela aplicação, cadastrar os códigos de vendedor do PDV e importar os arquivos para o quiosque autorizado.
+See the [CSV file format](docs/importacao.md). An administrator or manager can download templates in the app, register salesperson codes from the POS, and import the files into an authorized kiosk.
 
-Clientes e vendas são reconhecidos pelo identificador externo dentro de cada quiosque. Importar novamente um registro atualiza seus dados, sem criar outra venda. O lote é desfeito se algum registro for inválido.
+The app matches customers and sales by external ID within each kiosk. Reimporting updates the record instead of creating another sale. The entire batch is rolled back if any record is invalid.
 
-A carteira é recalculada pela última compra válida no próprio quiosque. As regras de operação e os limites da informação de origem estão detalhados em [Banco de dados](supabase/README.md).
+Customer assignment is recalculated from the most recent valid purchase at the same kiosk. Operational rules and source-data limitations are described in [Database](supabase/README.md).
 
-## Comandos
+## Commands
 
-| Comando | Finalidade |
+| Command | Purpose |
 | --- | --- |
-| `npm run dev:demo` | Demonstração local com dados fictícios |
-| `npm run dev` | Frontend conectado ao Supabase configurado |
-| `npm test` | Testes de banco, permissões, funções e regras |
-| `npm run test:ui` | Interface de produção com serviços simulados de teste |
-| `npm run build` | Build de produção com validação de configuração |
-| `npm run build:demo` | Build explícito da demonstração |
-| `npm run preview` | Prévia local de um build |
+| `npm run dev:demo` | Local demo with fictional data |
+| `npm run dev` | Frontend connected to the configured Supabase project |
+| `npm test` | Database, permission, function, and business-rule tests |
+| `npm run test:ui` | Production UI against simulated services |
+| `npm run build` | Production build with configuration validation |
+| `npm run build:demo` | Explicit demo build |
+| `npm run preview` | Preview a local build |
 
-Os testes de interface usam Chromium em `/usr/bin/chromium` ou no caminho indicado por `CHROMIUM_PATH`. Eles geram um build isolado com configuração fictícia de teste, não publicam arquivos e não acessam um projeto remoto.
+UI tests use Chromium at `/usr/bin/chromium` or the path set in `CHROMIUM_PATH`. Tests produce a separate build with fictional configuration and neither publish files nor contact a remote project.
 
-## Estrutura
+## Structure
 
 ```text
 src/
-  main.js                 Seleção segura do modo de execução
-  production-app.js       Interface autenticada e operações reais
-  app-config.js           Validação da configuração pública
-  import-csv.js           Leitura dos arquivos de importação
-  demo-app.js             Demonstração independente
-  features.js             Funcionalidades da demonstração
-  header-tools.js         Busca, telefone e regras de saudação
-  export.js               CSV e Excel
-netlify/functions/        API autenticada e rotina de integração
-supabase/                 Migrações, bootstrap e regras de acesso
-tests/                    Testes de dados, funções e segurança
-scripts/                  Validação de build e teste da interface
-docs/                     Implantação e importação
+  main.js                 Safe selection of the execution mode
+  production-app.js       Authenticated interface and live operations
+  app-config.js           Public configuration validation
+  import-csv.js           CSV parsing
+  demo-app.js             Standalone demo
+  features.js             Demo features
+  header-tools.js         Search, phone, and greeting rules
+  export.js               CSV and Excel exports
+netlify/functions/        Authenticated API and integration code
+supabase/                 Migrations, bootstrap, and access rules
+tests/                    Data, function, and security tests
+scripts/                  Build validation and UI tests
+docs/                     Deployment and import documentation
 ```
 
-## Validação e operação
+## Validation and operations
 
-Os testes locais exercitam isolamento entre empresas/quiosques, bloqueio anônimo, proteção de funções, distribuição atômica, importação idempotente, desativação, atribuição de vendas e proteção de dados entre sessões.
+Local tests cover company and kiosk isolation, blocked anonymous access, protected functions, atomic assignment, idempotent imports, deactivation, sale attribution, and data isolation between sessions.
 
-A homologação em Supabase e Netlify reais permanece necessária para validar Auth, e-mails, PostgREST, Realtime, horários de execução e configurações de infraestrutura. Consulte o checklist em [Implantação](docs/deploy.md) antes de liberar a equipe.
+Test against real Supabase and Netlify environments before release to validate Auth, emails, PostgREST, Realtime, runtime schedules, and infrastructure configuration. See the [deployment checklist](docs/deploy.md) before granting team access.
